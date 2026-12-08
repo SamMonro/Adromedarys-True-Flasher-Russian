@@ -1,3 +1,5 @@
+<p align="center"> Это неофициальный русскоязычный перевод (локализация) утилиты True Flasher. Оригинальный проект создан Adromedary и доступен по <a href="https://github.com/Adromedary/Adromedarys-s-True-Flasher.">ссылке</a> </p>
+
 <p align="center"><img src="assets/icon_256.png" width="128" alt="True Flasher icon"></p>
 
 <h1 align="center">True Flasher</h1>
