@@ -1,5 +1,6 @@
 // True Flasher - Made by Adromedary
 // Gui.cs - the desktop window (WinForms, ships with Windows - no dependencies).
+// Перевёл - HIDAN
 
 using System;
 using System.Collections.Generic;
@@ -213,9 +214,9 @@ namespace TrueFlasher
             string t = Text;
             switch (state)
             {
-                case 1: bg = Theme.Teal; fg = Color.White; t = "▶  " + Text; break;
-                case 2: bg = Theme.Indigo; fg = Color.White; t = "✓  " + Text; break;
-                case 3: bg = Theme.Track; fg = Theme.Muted; t = Text + "  (skipped)"; break;
+                case 1: bg = Theme.Teal; fg = Color.White; t = "?  " + Text; break;
+                case 2: bg = Theme.Indigo; fg = Color.White; t = "?  " + Text; break;
+                case 3: bg = Theme.Track; fg = Theme.Muted; t = Text + "  (пропущено)"; break;
                 default: bg = Theme.Card; fg = Theme.Muted; break;
             }
             RectangleF r = new RectangleF(0.5f, 0.5f, Width - 2, Height - 2);
@@ -451,7 +452,7 @@ namespace TrueFlasher
             SuspendLayout();
             AutoScaleDimensions = new SizeF(96F, 96F);
             AutoScaleMode = AutoScaleMode.Dpi;
-            Text = "True Flasher - Made by Adromedary";
+            Text = "True Flasher - Русифицированная версия";
             Icon icon = Theme.AppIcon(32);
             if (icon != null) Icon = icon;
             FormBorderStyle = FormBorderStyle.Sizable;
@@ -471,7 +472,7 @@ namespace TrueFlasher
             clock = new System.Windows.Forms.Timer { Interval = 1000 };
             clock.Tick += delegate
             {
-                lblElapsed.Text = "Elapsed  " + Engine.Eta((DateTime.Now - startedAt).TotalSeconds);
+                lblElapsed.Text = "Прошло  " + Engine.Eta((DateTime.Now - startedAt).TotalSeconds);
                 CheckStall();
             };
             deviceDebounce = new System.Windows.Forms.Timer { Interval = 1200 };
@@ -495,7 +496,7 @@ namespace TrueFlasher
             PictureBox pic = new PictureBox { Location = new Point(24, 13), Size = new Size(54, 54), SizeMode = PictureBoxSizeMode.Zoom, BackColor = Color.Transparent };
             pic.Image = Theme.Logo();
             Label title = new Label { Text = "True Flasher", Font = Theme.B(20), ForeColor = Color.White, AutoSize = true, Location = new Point(88, 7), BackColor = Color.Transparent };
-            Label sub = new Label { Text = "Finds the real capacity of fake USB drives   ·   Made by Adromedary", Font = Theme.F(9.5f),
+            Label sub = new Label { Text = "Определяет реальный объем флешек · Автор: Adromedary · Перевод: HIDAN", Font = Theme.F(9.5f),
                                     ForeColor = Color.FromArgb(190, 222, 238), AutoSize = true, Location = new Point(91, 47), BackColor = Color.Transparent };
             head.Controls.Add(pic); head.Controls.Add(title); head.Controls.Add(sub);
             Controls.Add(head);
@@ -503,7 +504,7 @@ namespace TrueFlasher
 
         void BuildBody()
         {
-            Controls.Add(new Label { Text = "USB DRIVE", Font = Theme.B(8.5f), ForeColor = Theme.Muted, AutoSize = true, Location = new Point(24, 92) });
+            Controls.Add(new Label { Text = "USB-НАКОПИТЕЛЬ", Font = Theme.B(8.5f), ForeColor = Theme.Muted, AutoSize = true, Location = new Point(24, 92) });
 
             cbDrive = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Font = Theme.F(10.5f), Location = new Point(24, 111), Size = new Size(560, 30), FlatStyle = FlatStyle.Flat };
             cbDrive.BackColor = Theme.Input; cbDrive.ForeColor = Theme.Text;
@@ -521,30 +522,30 @@ namespace TrueFlasher
             cbDrive.SelectedIndexChanged += delegate { UpdateButtons(); };
             Controls.Add(cbDrive);
 
-            btnRefresh = new FlatBtn("↻  Refresh", false) { Location = new Point(594, 110), Size = new Size(142, 31) };
+            btnRefresh = new FlatBtn("\u21BB  Обновить", false) { Location = new Point(594, 110), Size = new Size(142, 31) };
             btnRefresh.Click += delegate { RefreshDrives(); };
             Controls.Add(btnRefresh);
 
-            chkQuick = new DarkCheck { Text = "Quick probe only  (~1 minute)", Location = new Point(24, 146), Size = new Size(250, 24) };
-            chkSkip = new DarkCheck { Text = "Skip quick probe  (re-test a drive that froze)", Location = new Point(290, 146), Size = new Size(446, 24) };
+            chkQuick = new DarkCheck { Text = "Только быстрая проверка (~1 мин)", Location = new Point(24, 146), Size = new Size(250, 24) };
+            chkSkip = new DarkCheck { Text = "Пропустить проверку (тест зависшей флешки)", Location = new Point(290, 146), Size = new Size(446, 24) };
             chkQuick.CheckedChanged += delegate { if (chkQuick.Checked) chkSkip.Checked = false; };
             chkSkip.CheckedChanged += delegate { if (chkSkip.Checked) chkQuick.Checked = false; };
             ToolTip tips = new ToolTip();
-            tips.SetToolTip(chkQuick, "Stage 1 only. Catches common fakes in about a minute, but not drives that recycle data.");
-            tips.SetToolTip(chkSkip, "Go straight to the fill test. Use this after a drive froze during the quick probe, to measure it exactly.");
+            tips.SetToolTip(chkQuick, "Только 1-й этап. Находит частые подделки за минуту, но не находит флешки, которые затирают старые данные.");
+            tips.SetToolTip(chkSkip, "Перейти сразу к заполнению. Используйте, если флешка зависла на быстрой проверке.");
             Controls.Add(chkQuick);
             Controls.Add(chkSkip);
 
-            btnStart = new FlatBtn("Start test", true) { Location = new Point(24, 176), Size = new Size(456, 44) };
+            btnStart = new FlatBtn("Начать тест", true) { Location = new Point(24, 176), Size = new Size(456, 44) };
             btnStart.Click += delegate { StartTest(); };
             Controls.Add(btnStart);
 
-            btnStop = new FlatBtn("■  Stop stage", false) { Location = new Point(490, 176), Size = new Size(246, 44), Enabled = false };
-            btnStop.Click += delegate { stopFlag = true; btnStop.Text = "Stopping..."; };
-            new ToolTip().SetToolTip(btnStop, "Stops the current stage. During the fill, what was written is still verified.");
+            btnStop = new FlatBtn("\u25A0  Остановить", false) { Location = new Point(490, 176), Size = new Size(246, 44), Enabled = false };
+            btnStop.Click += delegate { stopFlag = true; btnStop.Text = "Остановка..."; };
+            new ToolTip().SetToolTip(btnStop, "Останавливает текущий этап. Записанные данные всё равно будут проверены.");
             Controls.Add(btnStop);
 
-            pills = new Pill[] { new Pill("1   Quick probe"), new Pill("2   Fill & spot-check"), new Pill("3   Verify") };
+            pills = new Pill[] { new Pill("1   Быстрая проверка"), new Pill("2   Заполнение"), new Pill("3   Проверка") };
             for (int i = 0; i < 3; i++)
             {
                 pills[i].Location = new Point(24 + i * 240, 234);
@@ -552,29 +553,29 @@ namespace TrueFlasher
                 Controls.Add(pills[i]);
             }
 
-            lblStage = new Label { Text = "Ready", Font = Theme.B(10.5f), ForeColor = Theme.Text, Location = new Point(24, 278), Size = new Size(520, 22) };
+            lblStage = new Label { Text = "Готово", Font = Theme.B(10.5f), ForeColor = Theme.Text, Location = new Point(24, 278), Size = new Size(520, 22) };
             lblElapsed = new Label { Text = "", Font = Theme.F(9.5f), ForeColor = Theme.Muted, Location = new Point(536, 279), Size = new Size(200, 22), TextAlign = ContentAlignment.TopRight };
             bar = new SmoothBar { Location = new Point(24, 302), Size = new Size(712, 26) };
-            lblDetail = new Label { Text = "Pick a drive and press Start.", ForeColor = Theme.Muted, Location = new Point(24, 332), Size = new Size(712, 20), AutoEllipsis = true };
+            lblDetail = new Label { Text = "Выберите флешку и нажмите Начать.", ForeColor = Theme.Muted, Location = new Point(24, 332), Size = new Size(712, 20), AutoEllipsis = true };
             Controls.Add(lblStage); Controls.Add(lblElapsed); Controls.Add(bar); Controls.Add(lblDetail);
 
-            stData = new StatCard("WRITTEN") { Location = new Point(24, 358), Size = new Size(232, 64) };
-            stSpeed = new StatCard("SPEED") { Location = new Point(264, 358), Size = new Size(140, 64) };
-            stCheck = new StatCard("LAST CHECK") { Location = new Point(412, 358), Size = new Size(324, 64) };
+            stData = new StatCard("ЗАПИСАНО") { Location = new Point(24, 358), Size = new Size(232, 64) };
+            stSpeed = new StatCard("СКОРОСТЬ") { Location = new Point(264, 358), Size = new Size(140, 64) };
+            stCheck = new StatCard("ПОСЛ. ПРОВЕРКА") { Location = new Point(412, 358), Size = new Size(324, 64) };
             Controls.Add(stData); Controls.Add(stSpeed); Controls.Add(stCheck);
 
             result = new Card { Location = new Point(24, 434), Size = new Size(712, 124) };
             lblVerdict = new Label { Font = Theme.B(13), Location = new Point(22, 12), Size = new Size(520, 28), AutoEllipsis = true, BackColor = Color.Transparent };
             lblResult = new Label { Font = Theme.F(9.5f), ForeColor = Theme.Text, Location = new Point(22, 42), Size = new Size(520, 78), BackColor = Color.Transparent };
-            btnFix = new FlatBtn("Fix drive...", true) { Location = new Point(556, 16), Size = new Size(140, 42), Font = Theme.B(10) };
+            btnFix = new FlatBtn("Исправить диск...", true) { Location = new Point(556, 16), Size = new Size(140, 42), Font = Theme.B(10) };
             btnFix.Click += delegate { FixDrive(); };
-            new ToolTip().SetToolTip(btnFix, "Shrink the drive to its real size so it can no longer lose files, and label it with that size.");
-            btnLog = new FlatBtn("Open log", false) { Location = new Point(556, 70), Size = new Size(140, 34), Enabled = false };
+            new ToolTip().SetToolTip(btnFix, "Сжать флешку до реального размера, чтобы она больше не теряла файлы, и установить соответствующую метку.");
+            btnLog = new FlatBtn("Открыть лог", false) { Location = new Point(556, 70), Size = new Size(140, 34), Enabled = false };
             btnLog.Click += delegate { if (logPath != null && File.Exists(logPath)) Process.Start(logPath); };
             result.Controls.Add(lblVerdict); result.Controls.Add(lblResult); result.Controls.Add(btnFix); result.Controls.Add(btnLog);
             Controls.Add(result);
 
-            Controls.Add(new Label { Text = "ACTIVITY", Font = Theme.B(8.5f), ForeColor = Theme.Muted, AutoSize = true, Location = new Point(24, 568) });
+            Controls.Add(new Label { Text = "ЖУРНАЛ СОБЫТИЙ", Font = Theme.B(8.5f), ForeColor = Theme.Muted, AutoSize = true, Location = new Point(24, 568) });
             txtLog = new TextBox { Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, Font = new Font("Consolas", 8.5f),
                                    BackColor = Theme.LogBg, ForeColor = Color.FromArgb(168, 178, 198), BorderStyle = BorderStyle.FixedSingle,
                                    Location = new Point(24, 586), Size = new Size(712, 72), WordWrap = true,
@@ -613,7 +614,7 @@ namespace TrueFlasher
         {
             if (!stopFlag) return false;
             stopFlag = false;
-            Post(delegate { btnStop.Text = "■  Stop stage"; });
+            Post(delegate { btnStop.Text = "?  Остановить"; });
             return true;
         }
 
@@ -633,18 +634,18 @@ namespace TrueFlasher
             lblStage.Text = text;
             bar.Value = 0;
             bar.Caption = null;
-            stData.Title = stage == 3 ? "VERIFIED" : stage == 1 ? "PROBE" : "WRITTEN";
-            stCheck.Title = stage == 3 ? "DAMAGED DATA" : stage == 1 ? "STATUS" : "LAST CHECK";
+            stData.Title = stage == 3 ? "ПРОВЕРЕНО" : stage == 1 ? "ТЕСТ" : "ЗАПИСАНО";
+            stCheck.Title = stage == 3 ? "ПОВРЕЖДЕНО" : stage == 1 ? "СТАТУС" : "ПОСЛ. ПРОВЕРКА";
             stData.Value = "-"; stSpeed.Value = "-"; stCheck.Value = "-";
         }
 
         public void SetProgress(int stage, double fraction, long bytes, double mbs, string note)
         {
             bar.Value = fraction;
-            bar.Caption = stage == 2 ? Engine.Gb(bytes) + " written   \u00B7   stops by itself at the real size" : null;
+            bar.Caption = stage == 2 ? Engine.Gb(bytes) + " записано   \u00B7   остановится на реальном размере" : null;
             if (stage == 2)
             {
-                stData.Value = Engine.Gb(bytes) + "  of  " + Engine.Gb(claimed);
+                stData.Value = Engine.Gb(bytes) + "  из  " + Engine.Gb(claimed);
                 stSpeed.Value = mbs.ToString("F1") + " MB/s";
                 stCheck.Value = note;
             }
@@ -670,18 +671,18 @@ namespace TrueFlasher
             cbDrive.Items.Clear();
             List<DiskInfo> all;
             try { all = DiskList.All(); }
-            catch (Exception ex) { AppendLog("Could not list disks: " + ex.Message); all = new List<DiskInfo>(); }
+            catch (Exception ex) { AppendLog("Не удалось получить список дисков: " + ex.Message); all = new List<DiskInfo>(); }
             foreach (DiskInfo d in all)
             {
                 if (!d.Eligible) continue;
                 string name = (d.Vendor + " " + d.Product).Trim();
-                if (name.Length == 0) name = "USB drive";
+                if (name.Length == 0) name = "USB-флешка";
                 string letters = d.Letters.Count > 0 ? string.Join(" ", d.Letters.ToArray()) + "   " : "";
-                cbDrive.Items.Add(new DriveItem { Disk = d, Text = letters + name + "   ·   claims " + Engine.Gb(d.Size) + "   ·   Disk " + d.Number + " (" + d.Bus + ")" });
+                cbDrive.Items.Add(new DriveItem { Disk = d, Text = letters + name + "   ·   заявлено " + Engine.Gb(d.Size) + "   ·   Диск " + d.Number + " (" + d.Bus + ")" });
             }
             if (cbDrive.Items.Count == 0)
             {
-                cbDrive.Items.Add(new DriveItem { Disk = null, Text = "No USB drive found - plug one in and press Refresh" });
+                cbDrive.Items.Add(new DriveItem { Disk = null, Text = "Флешка не найдена - вставьте её и нажмите Обновить" });
                 cbDrive.SelectedIndex = 0;
             }
             else
@@ -738,7 +739,7 @@ namespace TrueFlasher
             ShowRunningResult();
             UpdateButtons();
             startedAt = DateTime.Now;
-            lblElapsed.Text = "Elapsed  0m 00s";
+            lblElapsed.Text = "Прошло  0m 00s";
             clock.Start();
 
             string dir = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
@@ -761,37 +762,37 @@ namespace TrueFlasher
                 log = new StreamWriter(logPath, false, new UTF8Encoding(false));
                 GuiUi ui = new GuiUi(this, log);
                 ui.Line("True Flasher " + Application.ProductVersion + " - Made by Adromedary");
-                ui.Line("Started " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
-                ui.Line(d.Label + "  serial " + d.Serial + "  claims " + Report.Size(d.Size));
+                ui.Line("Запущено " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+                ui.Line(d.Label + "  серийный " + d.Serial + "  заявлено " + Report.Size(d.Size));
 
                 ProbeResult probe = null;
                 FillResult fill = null;
                 using (WinDisk dev = new WinDisk(d.Number, d.Size))
                 {
-                    foreach (string l in dev.LockLog) ui.Line("volume: " + l);
+                    foreach (string l in dev.LockLog) ui.Line("том: " + l);
                     string err = dev.CheckWritable();
-                    if (err != null) throw new IOException("Cannot write to the drive: " + err);
+                    if (err != null) throw new IOException("Невозможно записать на флешку: " + err);
 
                     Engine engine = new Engine(dev, ui, new EngineConfig());
                     monitor = engine.Monitor;
 
                     if (!skipProbe)
                     {
-                        Post(delegate { SetStage(1, "Stage 1 of 3  \u00B7  Quick probe"); });
-                        ui.Line("Stage 1 - quick probe...");
+                        Post(delegate { SetStage(1, "Этап 1 из 3  \u00B7  Быстрая проверка"); });
+                        ui.Line("Этап 1 - быстрая проверка...");
                         probe = engine.QuickProbe();
-                        ui.Line("  " + probe.Behaviour + (probe.EstimateBytes > 0 ? "  (estimated real size " + Report.Size(probe.EstimateBytes) + ")" : ""));
-                        if (probe.DeviceGone) ui.Line("  The drive stopped answering during the quick probe - skipping the fill.");
+                        ui.Line("  " + probe.Behaviour + (probe.EstimateBytes > 0 ? "  (предполагаемый реальный размер " + Report.Size(probe.EstimateBytes) + ")" : ""));
+                        if (probe.DeviceGone) ui.Line("  Флешка перестала отвечать во время проверки - пропускаем заполнение.");
                     }
 
                     if (!quick && (probe == null || !probe.DeviceGone))
                     {
-                        Post(delegate { SetStage(2, "Stage 2 of 3  \u00B7  Filling with spot checks"); });
-                        ui.Line("Stage 2 - fill with spot checks...");
+                        Post(delegate { SetStage(2, "Этап 2 из 3  \u00B7  Заполнение с проверками"); });
+                        ui.Line("Этап 2 - заполнение с проверками...");
                         fill = engine.FillTest(delegate(string s)
                         {
                             ui.Line(s);
-                            Post(delegate { SetStage(3, "Stage 3 of 3  \u00B7  Verifying everything written"); });
+                            Post(delegate { SetStage(3, "Этап 3 из 3  \u00B7  Проверка всего записанного"); });
                         });
                     }
                     rep = Report.Build(d.Label, d.Size, probe, fill);
@@ -802,13 +803,13 @@ namespace TrueFlasher
                 if (rep.SafeBytes > 0)
                 {
                     ui.Line("");
-                    ui.Line("Fix (manual diskpart): " + string.Join(" / ", DriveFixer.Script(d.Number, rep.SafeBytes, DriveFixer.DefaultLabel(rep.SafeBytes)).ToArray()));
+                    ui.Line("Исправить (вручную diskpart): " + string.Join(" / ", DriveFixer.Script(d.Number, rep.SafeBytes, DriveFixer.DefaultLabel(rep.SafeBytes)).ToArray()));
                 }
             }
             catch (Exception ex)
             {
                 error = ex.Message;
-                if (log != null) try { log.WriteLine("ERROR: " + ex); } catch { }
+                if (log != null) try { log.WriteLine("ОШИБКА: " + ex); } catch { }
             }
             finally
             {
@@ -828,15 +829,15 @@ namespace TrueFlasher
             {
                 if (!stalled)
                 {
-                    ShowResult(Theme.Amber, "Drive not responding",
-                        "Fake drives often freeze when their real flash runs out, and Windows can't cancel a frozen write.\r\n" +
-                        "Unplug the drive: True Flasher will then finish with what it has measured so far.");
+                    ShowResult(Theme.Amber, "Флешка не отвечает",
+                        "Поддельные флешки часто зависают, когда заканчивается реальная память, и Windows не может отменить зависшую запись.\r\n" +
+                        "Выдерните флешку: True Flasher завершит работу с тем, что успела проверить.");
                 }
                 stalled = true;
                 lblDetail.ForeColor = Theme.Amber;
-                lblDetail.Text = "\u26A0  Drive not responding for " + Engine.Eta(s) + "  (" + m.CurrentOp + ")";
+                lblDetail.Text = "\u26A0  Нет ответа уже " + Engine.Eta(s) + "  (" + m.CurrentOp + ")";
                 if (bar.FillColor != Theme.Amber) { bar.FillColor = Theme.Amber; bar.Invalidate(); }
-                stCheck.Value = "Not responding  \u00B7  " + Engine.Eta(s);
+                stCheck.Value = "Нет ответа  \u00B7  " + Engine.Eta(s);
             }
             else if (stalled && running)
             {
@@ -853,7 +854,7 @@ namespace TrueFlasher
             monitor = null;
             if (stalled) { stalled = false; lblDetail.ForeColor = Theme.Muted; }
             clock.Stop();
-            btnStop.Text = "■  Stop stage";
+            btnStop.Text = "?  Остановить";
             lastReport = rep;
             btnLog.Enabled = logPath != null && File.Exists(logPath);
             foreach (Pill p in pills) if (p.State == 1) p.State = 2;
@@ -861,19 +862,19 @@ namespace TrueFlasher
 
             if (error != null)
             {
-                lblStage.Text = "Stopped with an error";
+                lblStage.Text = "Остановлено с ошибкой";
                 bar.Caption = null;
                 bar.FillColor = Theme.Red;
-                ShowResult(Theme.Red, "ERROR", error);
-                AppendLog("ERROR: " + error);
+                ShowResult(Theme.Red, "ОШИБКА", error);
+                AppendLog("ОШИБКА: " + error);
                 SystemSounds.Hand.Play();
                 return;
             }
 
             bar.Value = 1;
             bar.Caption = null;
-            lblDetail.Text = "Full report saved to " + logPath;
-            lblStage.Text = "Finished  -  " + Engine.Eta((DateTime.Now - startedAt).TotalSeconds);
+            lblDetail.Text = "Полный отчет сохранен: " + logPath;
+            lblStage.Text = "Завершено  -  " + Engine.Eta((DateTime.Now - startedAt).TotalSeconds);
             Color c = rep.Kind == VerdictKind.Genuine ? Theme.Green
                     : rep.Kind == VerdictKind.Fake ? Theme.Red
                     : rep.Kind == VerdictKind.Faulty ? Theme.Amber : Theme.Blue;
@@ -882,26 +883,26 @@ namespace TrueFlasher
 
             StringBuilder sb = new StringBuilder();
             if (rep.RealBytes >= 0)
-                sb.AppendLine("Real capacity:  " + Report.Size(rep.RealBytes) + "   (claims " + Engine.Gb(claimed) + ")");
+                sb.AppendLine("Реальный объем:  " + Report.Size(rep.RealBytes) + "   (заявлено " + Engine.Gb(claimed) + ")");
             if (rep.How.Length > 0) sb.AppendLine(rep.How);
             if (rep.SafeBytes > 0)
-                sb.AppendLine("Press \"Fix drive\" to shrink it to " + (rep.SafeBytes >> 20).ToString("N0") +
-                              " MiB so it can never lose files again.");
+                sb.AppendLine("Нажмите \"Исправить диск\", чтобы сжать до " + (rep.SafeBytes >> 20).ToString("N0") +
+                              " МиБ, чтобы она больше не теряла файлы.");
             else if (rep.Kind == VerdictKind.Genuine || rep.Kind == VerdictKind.Partial)
-                sb.AppendLine("The drive has no partition now - press \"Fix drive\" to format it.");
+                sb.AppendLine("Нет раздела - нажмите \"Форматировать\".");
             if (rep.RealIsEstimate || rep.RealIsLowerBound)
             {
                 // the drive froze / vanished: it has to be replugged before anything else
                 sb.Length = 0;
-                sb.AppendLine("Real capacity:  " + (rep.RealIsEstimate ? "about " : "at least ") + Report.Size(rep.RealBytes) + "   (claims " + Engine.Gb(claimed) + ")");
+                sb.AppendLine("Реальный объем:  " + (rep.RealIsEstimate ? "примерно " : "минимум ") + Report.Size(rep.RealBytes) + "   (заявлено " + Engine.Gb(claimed) + ")");
                 sb.AppendLine(rep.How);
                 sb.AppendLine(rep.RealIsEstimate
-                    ? "Next: replug it, tick \"Skip quick probe\" and test again for a verified size."
-                    : "Next: replug it, then press \"Fix drive\" to shrink it to " + (rep.SafeBytes >> 20).ToString("N0") + " MiB.");
+                    ? "Далее: переподключите, поставьте галочку \"Пропустить проверку\" и протестируйте снова."
+                    : "Далее: переподключите и нажмите \"Исправить диск\", чтобы сжать до " + (rep.SafeBytes >> 20).ToString("N0") + " МиБ.");
                 if (rep.RealIsEstimate) chkSkip.Checked = true;
             }
             ShowResult(c, rep.Verdict, sb.ToString().TrimEnd());
-            btnFix.Text = rep.SafeBytes > 0 ? "Fix drive..." : "Format...";
+            btnFix.Text = rep.SafeBytes > 0 ? "Исправить диск..." : "Форматировать...";
             if (rep.Kind == VerdictKind.Fake) SystemSounds.Exclamation.Play(); else SystemSounds.Asterisk.Play();
             FlashTaskbar();
         }
@@ -917,16 +918,16 @@ namespace TrueFlasher
 
         void ShowIdleResult()
         {
-            ShowResult(Theme.Line, "No result yet", "Pick the drive and press Start. The test ERASES the drive.\r\n" +
-                "Already know the real size from an earlier test? Use \"Fix drive\" to apply it.");
+            ShowResult(Theme.Line, "Нет результата", "Выберите флешку и нажмите Начать. Тест СТИРАЕТ все данные.\r\n" +
+                "Уже знаете размер? Используйте \"Исправить диск\".");
             lblVerdict.ForeColor = Theme.Muted;
         }
 
         void ShowRunningResult()
         {
             bar.FillColor = Theme.Teal;
-            ShowResult(Theme.Teal, "Testing...", "You can keep using your PC. The window will show the verdict here when done.\r\n" +
-                "\"Stop stage\" ends the current stage early; anything written is still verified.");
+            ShowResult(Theme.Teal, "Тестирование...", "Можете пользоваться ПК. Результат появится здесь.\r\n" +
+                "\"Остановить\" прервет тест, но данные будут проверены.");
             lblVerdict.ForeColor = Theme.Teal;
         }
 
@@ -951,9 +952,9 @@ namespace TrueFlasher
             running = true;
             UpdateButtons();
             btnStop.Enabled = false;
-            lblStage.Text = "Partitioning and formatting...";
+            lblStage.Text = "Разметка и форматирование...";
             bar.FillColor = Theme.Teal; bar.Value = 0.5;
-            AppendLog("Fixing disk " + d.Number + ": partition " + (bytes >> 20).ToString("N0") + " MB, label \"" + DriveFixer.CleanLabel(label, bytes) + "\"");
+            AppendLog("Исправление диска " + d.Number + ": раздел " + (bytes >> 20).ToString("N0") + " MB, метка \"" + DriveFixer.CleanLabel(label, bytes) + "\"");
 
             Thread t = new Thread(delegate()
             {
@@ -965,18 +966,18 @@ namespace TrueFlasher
                     running = false;
                     bar.Value = 1;
                     AppendLog(output);
-                    lblStage.Text = ok ? "Drive fixed" : "Fixing failed";
+                    lblStage.Text = ok ? "Флешка исправлена" : "Ошибка исправления";
                     if (ok)
                     {
-                        ShowResult(Theme.Green, "DONE - the drive is now a reliable " + Engine.Gb(bytes) + " drive",
-                            "Partition: " + (bytes >> 20).ToString("N0") + " MB, " + DriveFixer.FileSystemFor(bytes).ToUpperInvariant() +
-                            ", label \"" + DriveFixer.CleanLabel(label, bytes) + "\".\r\n" +
-                            "Disk Management will still show the fake total with the rest unallocated - leave that space alone.");
+                        ShowResult(Theme.Green, "ГОТОВО - теперь это надежная " + Engine.Gb(bytes) + " флешка",
+                            "Раздел: " + (bytes >> 20).ToString("N0") + " MB, " + DriveFixer.FileSystemFor(bytes).ToUpperInvariant() +
+                            ", метка \"" + DriveFixer.CleanLabel(label, bytes) + "\".\r\n" +
+                            "Управление дисками будет показывать фейковый размер. Не трогайте неразмеченную область.");
                         SystemSounds.Asterisk.Play();
                     }
                     else
                     {
-                        ShowResult(Theme.Red, "Fixing failed", output.Length > 300 ? output.Substring(output.Length - 300) : output);
+                        ShowResult(Theme.Red, "Ошибка исправления", output.Length > 300 ? output.Substring(output.Length - 300) : output);
                         SystemSounds.Hand.Play();
                     }
                     RefreshDrives();
@@ -992,7 +993,7 @@ namespace TrueFlasher
         {
             if (!running) return;
             DialogResult r = MessageBox.Show(this,
-                "A test is still running.\n\nClosing now leaves the drive half-written (you will need to format it). Close anyway?",
+                "Тест еще идет.\n\nЕсли закрыть, флешка останется недописанной (придется форматировать). Закрыть?",
                 "True Flasher", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
             if (r != DialogResult.Yes) e.Cancel = true;
         }
@@ -1096,7 +1097,7 @@ namespace TrueFlasher
                 using (SolidBrush b = new SolidBrush(Color.FromArgb(70 + (int)(110 * t), Accent))) g.FillPath(b, p);
             }
 
-            string label = done ? "Confirmed" : Text;
+            string label = done ? "Подтверждено" : Text;
             int alpha = done ? 255 : (int)(255 * Math.Max(0, 1 - t * 1.6f));
             Color tc = Color.FromArgb(alpha, Enabled ? Theme.Text : Theme.Muted);
             Rectangle tr = new Rectangle(KnobSize + Pad * 2, 0, Width - KnobSize - Pad * 3, Height);
@@ -1106,7 +1107,7 @@ namespace TrueFlasher
             RectangleF k = new RectangleF(Pad + knob, Pad, KnobSize, KnobSize);
             using (GraphicsPath p = Theme.Round(k, KnobSize / 2f))
             using (SolidBrush b = new SolidBrush(Enabled ? Accent : Theme.Muted)) g.FillPath(b, p);
-            TextRenderer.DrawText(g, done ? "✓" : "→", Theme.B(13), Rectangle.Round(k), Color.White,
+            TextRenderer.DrawText(g, done ? "?" : "?", Theme.B(13), Rectangle.Round(k), Color.White,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
         }
     }
@@ -1115,25 +1116,25 @@ namespace TrueFlasher
     {
         public ConfirmForm(DiskInfo d)
         {
-            Theme.Dialog(this, "Erase and test this drive?", 470, 224);
+            Theme.Dialog(this, "Стереть и протестировать?", 470, 224);
 
-            Label warn = new Label { Text = "⚠  Everything on this drive will be erased", Font = Theme.B(12), ForeColor = Theme.Red, Location = new Point(20, 16), AutoSize = true };
+            Label warn = new Label { Text = "?  Всё на этой флешке будет стерто", Font = Theme.B(12), ForeColor = Theme.Red, Location = new Point(20, 16), AutoSize = true };
             string name = (d.Vendor + " " + d.Product).Trim();
             Label info = new Label
             {
-                Text = name + "   (Disk " + d.Number + ", " + d.Bus + ")\r\nClaims " + Report.Size(d.Size) +
-                       (d.Letters.Count > 0 ? "\r\nCurrently mounted as " + string.Join(" ", d.Letters.ToArray()) : "") +
-                       "\r\n\r\nCopy off anything you need first.",
+                Text = name + "   (Диск " + d.Number + ", " + d.Bus + ")\r\nЗаявлено " + Report.Size(d.Size) +
+                       (d.Letters.Count > 0 ? "\r\nСейчас подключена как " + string.Join(" ", d.Letters.ToArray()) : "") +
+                       "\r\n\r\nСкопируйте нужное заранее.",
                 Location = new Point(22, 50), Size = new Size(430, 88), ForeColor = Theme.Text
             };
-            SlideConfirm slide = new SlideConfirm("Slide to erase & test") { Location = new Point(22, 150), Size = new Size(330, 50) };
+            SlideConfirm slide = new SlideConfirm("Сдвиньте для стирания") { Location = new Point(22, 150), Size = new Size(330, 50) };
             slide.Confirmed += delegate
             {
                 System.Windows.Forms.Timer t = new System.Windows.Forms.Timer { Interval = 250 };
                 t.Tick += delegate { t.Stop(); DialogResult = DialogResult.OK; };
                 t.Start();
             };
-            FlatBtn cancel = new FlatBtn("Cancel", false) { Location = new Point(364, 157), Size = new Size(88, 36) };
+            FlatBtn cancel = new FlatBtn("Отмена", false) { Location = new Point(364, 157), Size = new Size(88, 36) };
             cancel.Click += delegate { DialogResult = DialogResult.Cancel; };
             CancelButton = cancel;
             Controls.Add(warn); Controls.Add(info); Controls.Add(slide); Controls.Add(cancel);
@@ -1149,17 +1150,16 @@ namespace TrueFlasher
 
         public FixForm(DiskInfo d, long suggestedBytes)
         {
-            Theme.Dialog(this, "Fix drive - set its real size", 500, 362);
+            Theme.Dialog(this, "Исправление - установка реального объема", 500, 362);
 
-            Label head = new Label { Text = "Make the drive reliable at its real size", Font = Theme.B(12), ForeColor = Theme.Teal, Location = new Point(20, 16), AutoSize = true };
+            Label head = new Label { Text = "Сделать флешку надежной", Font = Theme.B(12), ForeColor = Theme.Teal, Location = new Point(20, 16), AutoSize = true };
             Label expl = new Label
             {
-                Text = "A partition smaller than the real flash keeps every file inside working storage, so the " +
-                       "drive can no longer lose data. It is formatted and labelled with its true size.\r\n" +
-                       "The drive's firmware will still report " + Engine.Gb(d.Size) + " to Windows; leave the unallocated rest alone.",
+                Text = "Раздел меньше реального чипа сохранит ваши файлы. Он будет отформатирован.\r\n" +
+                       "Прошивка всё равно покажет " + Engine.Gb(d.Size) + " в Windows; не трогайте неразмеченную область.",
                 Location = new Point(22, 48), Size = new Size(460, 104), ForeColor = Theme.Text
             };
-            Label l1 = new Label { Text = "Partition size (MB)", Location = new Point(22, 160), AutoSize = true, ForeColor = Theme.Muted };
+            Label l1 = new Label { Text = "Размер раздела (МБ)", Location = new Point(22, 160), AutoSize = true, ForeColor = Theme.Muted };
             num = new NumericUpDown { Location = new Point(24, 182), Size = new Size(200, 28), Font = Theme.B(11), Minimum = 16,
                                       Maximum = Math.Max(16, d.Size >> 20), ThousandsSeparator = true, Increment = 1024 };
             Theme.Style(num);
@@ -1167,11 +1167,11 @@ namespace TrueFlasher
             else num.Value = Math.Min(num.Maximum, 16);
             Label hint = new Label
             {
-                Text = suggestedBytes > 0 ? "Suggested from your test (real size minus a safety margin)."
-                                          : "No test result for this drive yet - enter the safe size from an earlier report.",
+                Text = suggestedBytes > 0 ? "Рекомендовано по тесту (реальный объем минус запас)."
+                                          : "Нет результатов теста - введите безопасный размер из старого отчета.",
                 Location = new Point(236, 186), Size = new Size(250, 40), ForeColor = Theme.Muted, Font = Theme.F(8.5f)
             };
-            Label l2 = new Label { Text = "Volume label", Location = new Point(22, 224), AutoSize = true, ForeColor = Theme.Muted };
+            Label l2 = new Label { Text = "Метка тома", Location = new Point(22, 224), AutoSize = true, ForeColor = Theme.Muted };
             label = new TextBox { Location = new Point(24, 246), Size = new Size(200, 28), Font = Theme.B(11) };
             Theme.Style(label);
             label.Text = DriveFixer.CleanLabel(DriveFixer.DefaultLabel(Bytes), Bytes);
@@ -1180,20 +1180,20 @@ namespace TrueFlasher
             label.KeyPress += delegate { userEditedLabel = true; };
             EventHandler sync = delegate
             {
-                fs.Text = "File system: " + DriveFixer.FileSystemFor(Bytes).ToUpperInvariant() + "   (" + Engine.Gb(Bytes) + ")";
+                fs.Text = "Файловая система: " + DriveFixer.FileSystemFor(Bytes).ToUpperInvariant() + "   (" + Engine.Gb(Bytes) + ")";
                 if (!userEditedLabel) label.Text = DriveFixer.CleanLabel(DriveFixer.DefaultLabel(Bytes), Bytes);
             };
             num.ValueChanged += sync;
             sync(null, EventArgs.Empty);
 
-            SlideConfirm slide = new SlideConfirm("Slide to partition & format") { Location = new Point(22, 296), Size = new Size(360, 50), Accent = Theme.Teal };
+            SlideConfirm slide = new SlideConfirm("Сдвиньте для форматирования") { Location = new Point(22, 296), Size = new Size(360, 50), Accent = Theme.Teal };
             slide.Confirmed += delegate
             {
                 System.Windows.Forms.Timer t = new System.Windows.Forms.Timer { Interval = 250 };
                 t.Tick += delegate { t.Stop(); DialogResult = DialogResult.OK; };
                 t.Start();
             };
-            FlatBtn cancel = new FlatBtn("Cancel", false) { Location = new Point(394, 303), Size = new Size(88, 36) };
+            FlatBtn cancel = new FlatBtn("Отмена", false) { Location = new Point(394, 303), Size = new Size(88, 36) };
             cancel.Click += delegate { DialogResult = DialogResult.Cancel; };
             CancelButton = cancel;
             Controls.AddRange(new Control[] { head, expl, l1, num, hint, l2, label, fs, slide, cancel });
